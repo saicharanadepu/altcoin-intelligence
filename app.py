@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 from pathlib import Path
-from altcoin.candle_store import FRAMES,resample
+from altcoin.candle_store import FRAMES,resample,load_range
 from altcoin.live_session import LiveSession
 from altcoin.time_machine import replay
 
@@ -21,25 +21,16 @@ with lab:
         if not symbol.isalnum() or start>end or not strategies:
             st.error("Select valid inputs.")
         else:
-            files=sorted((Path("data/candles")/market/symbol).glob("*.parquet"))
-            if not files:
-                st.error("No cached candles. Download historical archives first.")
-            else:
-                try:
-                    lo=pd.Timestamp(start,tz="UTC"); hi=pd.Timestamp(end,tz="UTC")+pd.Timedelta(days=1)
-                    frame=pd.concat([pd.read_parquet(p) for p in files],ignore_index=True)
-                    frame=resample(frame,tf,hi)
-                    frame=frame[frame.open_time>=lo]
-                    if frame.empty:
-                        raise ValueError("No candles in selected range")
-                    expected=pd.date_range(lo,hi,freq=f"{FRAMES[tf]}min",inclusive="left")
-                    if not frame.open_time.reset_index(drop=True).equals(pd.Series(expected,name="open_time")):
-                        raise ValueError("Incomplete date range; fill missing historical candles first")
-                    rows=frame.to_dict("records")
-                    st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end)])
-                    st.session_state["replay_rows"]=rows
-                except Exception as exc:
-                    st.error(str(exc))
+            try:
+                progress=st.progress(0,text="Preparing historical candles")
+                frame=load_range(symbol,start,end,market,on_progress=lambda done,total,label:progress.progress(done/total,text=f"{done}/{total} days ready — {label}"))
+                hi=pd.Timestamp(end,tz="UTC")+pd.Timedelta(days=1)
+                frame=resample(frame,tf,hi)
+                rows=frame.to_dict("records")
+                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end)])
+                st.session_state["replay_rows"]=rows
+            except Exception as exc:
+                st.error(str(exc))
     @st.fragment(run_every=1)
     def live_report():
         session=st.session_state.get("live_session")
