@@ -3,7 +3,7 @@ from dataclasses import dataclass,asdict
 from math import isfinite
 from .execution import evaluate
 
-BATCH_LIMIT=500
+BATCH_LIMIT=250
 
 @dataclass(frozen=True)
 class Trade:
