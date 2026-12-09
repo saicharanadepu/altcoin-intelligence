@@ -1,0 +1,56 @@
+"""Unified research dispatch. No orders or implicit missing-data fallbacks."""
+from dataclasses import dataclass
+from . import trend_strategies, breakout_reversion, smart_money, market_context
+from . import technical, geometry, price_action, combinations, high_confluence
+
+@dataclass(frozen=True)
+class Outcome:
+    status: str
+    signal: object = None
+    reason: str = ""
+
+def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer=0.25, rr=2.0):
+    context=context or {}
+    rows=list(rows)
+    if not rows:
+        return Outcome("blocked",reason="Missing candles")
+    risk=dict(atr_buffer=atr_buffer,rr=rr)
+    try:
+        if config_id in ("ALT01","ALT02","ALT03","ALT04"):
+            if config_id=="ALT04" and not context.get("peer_returns"):
+                return Outcome("blocked",reason="Missing synchronized peer returns")
+            signal=trend_strategies.detect(rows,config_id,peer_returns=context.get("peer_returns"),**risk)
+        elif config_id in tuple(f"ALT{i:02}" for i in range(5,10)):
+            signal=breakout_reversion.detect(rows,config_id,**risk)
+        elif config_id in tuple(f"ALT{i:02}" for i in range(10,16)):
+            signal=smart_money.detect(rows,config_id,**risk)
+        elif config_id in ("ALT17","ALT18","ALT19"):
+            market=context.get("market")
+            required={"ALT17":("funding","oi_change"),"ALT18":("btc_return","btc_previous_return"),"ALT19":("sector_return","market_return")}[config_id]
+            if not market or market.get("as_of")!=rows[-1]["close_time"] or any(market.get(k) is None for k in required):
+                return Outcome("blocked",reason="Missing or stale market context")
+            signal=market_context.detect(rows,config_id,market,**risk)
+        elif config_id in technical.SUPPORTED:
+            signal=technical.detect(rows,config_id,**risk)
+        elif config_id in technical.PENDING:
+            if not research_opt_in:
+                return Outcome("blocked",reason="Experimental geometry requires opt-in")
+            signal=geometry.detect(rows,config_id,research_opt_in=True,**risk)
+        elif config_id.startswith("PA") and ":" in config_id:
+            scenario,mode=config_id.split(":")
+            signal=price_action.detect(rows,scenario,mode,**risk)
+        elif config_id.startswith(("COM","HC")):
+            if config_id.startswith("HC") and not research_opt_in:
+                return Outcome("blocked",reason="Provisional rules require opt-in")
+            if "anchors" not in context or "evidence" not in context:
+                return Outcome("blocked",reason="Missing upstream confirmations")
+            args=dict(close_time=rows[-1]["close_time"])
+            if config_id.startswith("HC"):
+                signal=high_confluence.confirm(config_id,context["anchors"],context["evidence"],research_opt_in=True,**args)
+            else:
+                signal=combinations.confirm(config_id,context["anchors"],context["evidence"],**args)
+        else:
+            return Outcome("blocked",reason="Adapter not integrated: "+config_id)
+        return Outcome("signal",signal) if signal is not None else Outcome("no_signal")
+    except Exception as exc:
+        return Outcome("error",reason=type(exc).__name__+": "+str(exc))
