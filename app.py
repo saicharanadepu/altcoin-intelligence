@@ -3,6 +3,7 @@ import streamlit as st
 from pathlib import Path
 from altcoin.candle_store import FRAMES,resample,load_range
 from altcoin.live_session import LiveSession
+from altcoin.backtest import BATCH_LIMIT
 from altcoin.catalog import catalog,selectable
 from altcoin.time_machine import replay
 
@@ -47,14 +48,30 @@ with lab:
         if st.button("Stop execution",disabled=session.done()):
             session.stop()
         results=session.snapshot()
+        all_trades=[t for r in results.values() for t in r["trades"]]
+        total=len(all_trades)
+        wins=sum(t["pnl"]>0 for t in all_trades)
+        losses=sum(t["pnl"]<0 for t in all_trades)
+        a,b,c,d=st.columns(4)
+        a.metric("Completed trades",total)
+        b.metric("Win rate",f"{100*wins/total:.1f}%" if total else "—")
+        c.metric("Net P&L",f"${sum(t['pnl'] for t in all_trades):,.2f}")
+        d.metric("Finished strategies",sum(r["status"] in ("complete","insufficient_sample") for r in results.values()))
+        if total:
+            import plotly.express as px
+            left,right=st.columns(2)
+            left.plotly_chart(px.pie(names=["Wins","Losses","Breakeven"],values=[wins,losses,total-wins-losses],hole=.45),use_container_width=True)
+            directional=pd.DataFrame(all_trades).groupby("side").pnl.agg(completed="count",net_pnl="sum",wins=lambda p:(p>0).sum(),losses=lambda p:(p<0).sum())
+            directional["win_rate_pct"]=100*directional.wins/directional.completed
+            right.dataframe(directional,use_container_width=True)
         summary=[]
         for s,r in results.items():
             trades=r["trades"]
             wins=sum(t["pnl"]>0 for t in trades)
             losses=sum(t["pnl"]<0 for t in trades)
-            summary.append(dict(strategy=s,status=r["status"],completed=len(trades),wins=wins,losses=losses,win_rate=wins/len(trades) if trades else None,net_pnl=sum(t["pnl"] for t in trades)))
-            with st.expander(s+" | "+str(len(trades))+"/200 | "+r["status"]):
-                st.progress(min(1,len(trades)/200))
+            summary.append(dict(strategy=s,status=r["status"],completed=len(trades),wins=wins,losses=losses,win_rate_pct=100*wins/len(trades) if trades else None,net_pnl=sum(t["pnl"] for t in trades)))
+            with st.expander(s+" | "+str(len(trades))+" /"+str(BATCH_LIMIT)+" | "+r["status"]):
+                st.progress(min(1,len(trades)/BATCH_LIMIT))
                 if trades:
                     table=pd.DataFrame(trades)
                     st.dataframe(table,use_container_width=True)
