@@ -50,3 +50,20 @@ def collect(feeds, db_path, *, fetch=None, now=None):
             except (ValueError,TypeError,KeyError,requests.RequestException,sqlite3.Error) as exc:
                 report.append(dict(source=url,status="error",reason=str(exc)))
     return report
+
+
+def load_observations(db_path):
+    """Convert archived observations into conservative point-in-time revisions."""
+    from .unlock_store import Revision
+    from .unlocks import UnlockEvent
+    revisions=[]
+    with closing(sqlite3.connect(db_path)) as db:
+        rows=db.execute("SELECT source,event_id,observed_at,payload FROM unlock_observations ORDER BY observed_at").fetchall()
+    for source,key,stamp,payload in rows:
+        published=timestamp(stamp)
+        item=json.loads(payload)
+        event=None
+        if item["status"]=="scheduled":
+            event=UnlockEvent(symbol=item["symbol"],unlock_at=timestamp(item["unlock_at"]),published_at=published,quantity=item["quantity"],circulating_supply=item["circulating_supply"],source=source)
+        revisions.append(Revision(json.dumps([source,key]),published,event))
+    return revisions
