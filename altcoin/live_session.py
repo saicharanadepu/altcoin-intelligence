@@ -8,10 +8,11 @@ import pandas as pd
 from .backtest import run
 
 class LiveSession:
-    def __init__(self,strategies,rows,workers=2,*,identity=None,db_path='data/live_results.sqlite'):
+    def __init__(self,strategies,rows,workers=2,*,identity=None,context_at=None,db_path='data/live_results.sqlite'):
         if not 1<=workers<=8:
             raise ValueError("Invalid worker count")
         self.rows=tuple(rows)
+        self.context_at=context_at
         self.db_path=db_path
         Path(db_path).parent.mkdir(parents=True,exist_ok=True)
         self.identity=hashlib.sha256(json.dumps([identity,self.rows,'engine-v2'],default=str,sort_keys=True).encode()).hexdigest()
@@ -63,7 +64,7 @@ class LiveSession:
             def save_checkpoint(state):
                 with sqlite3.connect(self.db_path,timeout=30) as db:
                     db.execute('INSERT OR REPLACE INTO checkpoints VALUES (?,?,?)',(self.identity,s,json.dumps(state,default=str)))
-            result=run(s,self.rows,should_stop=self.stop_event.is_set,on_trade=on_trade,checkpoint=checkpoint,on_checkpoint=save_checkpoint)
+            result=run(s,self.rows,context_at=self.context_at,should_stop=self.stop_event.is_set,on_trade=on_trade,checkpoint=checkpoint,on_checkpoint=save_checkpoint)
             with self.lock:
                 self.results[s]=result
                 self._save(s,result)
