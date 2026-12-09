@@ -1,13 +1,17 @@
 from .candle_store import FRAMES,resample
 import pandas as pd
 
-def build_context(frame,tf,*,symbol=None,unlock_revisions=None,market_records=None,sector=None):
+def build_context(frame,tf,*,symbol=None,unlock_revisions=None,market_records=None,sector=None,btc_frame=None):
     if unlock_revisions is not None and not symbol:
         raise ValueError('Unlock history requires an exact symbol')
     revisions=tuple(unlock_revisions) if unlock_revisions is not None else None
     if market_records is not None and not symbol:
         raise ValueError("Market history requires an exact symbol")
     records=tuple(market_records) if market_records is not None else None
+    btc_at=None
+    if btc_frame is not None:
+        from .btc_context import build_btc_context
+        btc_at=build_btc_context(btc_frame,frame)
     cutoff=frame.open_time.max()+pd.Timedelta(minutes=5)
     higher={k:resample(frame,k,cutoff) for k,v in FRAMES.items() if v>FRAMES[tf]}
     daily=resample(frame,"1D",cutoff)
@@ -25,6 +29,8 @@ def build_context(frame,tf,*,symbol=None,unlock_revisions=None,market_records=No
         if records is not None:
             from .context_store import snapshot
             context["market"]=snapshot(records,symbol,stamp,sector=sector)
+        if btc_at is not None:
+            context.setdefault("market",{"as_of":stamp}).update(btc_at(stamp))
         return context
     return at
 
