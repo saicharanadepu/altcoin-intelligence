@@ -1,8 +1,8 @@
-"""Experimental PA01–PA07. Input must be contiguous closed OHLC candles."""
+"""Experimental PA01–PA12. Input must be contiguous closed OHLC candles."""
 from math import isfinite
 from .unlock_strategy import Signal
 
-SUPPORTED = ("PA01", "PA02", "PA03", "PA04", "PA05", "PA06", "PA07")
+SUPPORTED = ("PA01", "PA02", "PA03", "PA04", "PA05", "PA06", "PA07", "PA08", "PA09", "PA10", "PA11", "PA12")
 
 def detect(rows, scenario, mode, *, atr_buffer=0.25, rr=2.0):
     if scenario not in SUPPORTED or mode not in ("Early","Breakout","Retest"):
@@ -46,11 +46,33 @@ def detect(rows, scenario, mode, *, atr_buffer=0.25, rr=2.0):
     elif scenario=="PA05":
         buy=hist[-1]["close"]<min(r["low"] for r in hist[:-1]) and s["close"]>min(r["low"] for r in hist[:-1])
         sell=False
-    else:
+    elif scenario in ("PA06","PA07"):
         old=hist[:-1]; b=hist[-1]
         support=min(r["low"] for r in old); resistance=max(r["high"] for r in old)
         buy=scenario=="PA07" and b["close"]>resistance and resistance-0.25*atr<=s["low"]<=resistance+0.25*atr and s["close"]>resistance
         sell=scenario=="PA06" and b["close"]<support and support-0.25*atr<=s["high"]<=support+0.25*atr and s["close"]<support
+    else:
+        impulse=hist[-12:-5]; base=hist[-5:]
+        top=max(r["high"] for r in base); bottom=min(r["low"] for r in base)
+        move=impulse[-1]["close"]-impulse[0]["open"]
+        up=s["close"]>top and s["close"]>s["open"]
+        down=s["close"]<bottom and s["close"]<s["open"]
+        tight=top-bottom<=3*atr
+        if scenario=="PA08":
+            buy=move>=3*atr and tight and base[-1]["close"]<impulse[-1]["close"] and bottom>impulse[0]["open"] and up
+            sell=False
+        elif scenario=="PA09":
+            buy=False
+            sell=move<=-3*atr and tight and base[-1]["close"]>impulse[-1]["close"] and top<impulse[0]["open"] and down
+        elif scenario in ("PA10","PA11"):
+            # Range breakout proxy, not proof of institutional accumulation.
+            buy=scenario=="PA10" and tight and move<=-2*atr and up
+            sell=scenario=="PA11" and tight and move>=2*atr and down
+        else:
+            compressed=sum(r["high"]-r["low"] for r in base)/5<=0.65*atr
+            expanded=s["high"]-s["low"]>=1.5*atr
+            buy=compressed and expanded and up
+            sell=compressed and expanded and down
     if buy==sell:
         return None
     level=s["high"] if buy else s["low"]
