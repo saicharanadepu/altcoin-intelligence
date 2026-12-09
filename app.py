@@ -16,6 +16,7 @@ with lab:
     tf=st.selectbox("Timeframe",list(FRAMES))
     start=st.date_input("Start date")
     end=st.date_input("End date")
+    use_btc=st.checkbox("Include synchronized BTC momentum",value=False)
     original_context=st.checkbox("Include original HTF and liquidity strategies",value=True)
     unlock_file=st.file_uploader("Historical unlock revisions (CSV)",type=["csv"])
     st.caption("Required columns: event_id, published_at, source, status, symbol, unlock_at, quantity, circulating_supply. Use verified publication dates and exact USDT symbols.")
@@ -38,6 +39,7 @@ with lab:
             st.error(str(exc))
     sector=st.text_input("Sector identifier (optional)").strip().upper() or None
     options=selectable(historical_context=original_context)
+    if use_btc: options=list(dict.fromkeys(options+["ALT18"]))
     if use_derivatives and market_file is None: options=list(dict.fromkeys(options+["ALT17"]))
     if market_file is not None: options=list(dict.fromkeys(options+["ALT17","ALT18"]+(["ALT19"] if sector else [])))
     archive_path=Path("data/unlock_observations.sqlite")
@@ -96,10 +98,16 @@ with lab:
                     market_digest=hashlib.sha256(repr(market_records).encode()).hexdigest()
                     if not any(r.published_at<hi for r in market_records):
                         raise ValueError("No cached observations were available during the selected period")
-                context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions,market_records=market_records,sector=sector)
+                btc_frame=None
+                btc_digest=None
+                if use_btc:
+                    import hashlib
+                    btc_frame=frame if symbol=="BTCUSDT" else load_range("BTCUSDT",start,end,market,on_progress=lambda done,total,label:progress.progress(done/total,text=f"BTC: {done}/{total} days — {label}"))
+                    btc_digest=hashlib.sha256(pd.util.hash_pandas_object(btc_frame,index=False).values.tobytes()).hexdigest()
+                context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions,market_records=market_records,sector=sector,btc_frame=btc_frame)
                 frame=resample(frame,tf,hi)
                 rows=frame.to_dict("records")
-                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end),unlock_digest,market_digest,sector],context_at=context_at)
+                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end),unlock_digest,market_digest,sector,btc_digest],context_at=context_at)
                 st.session_state["replay_rows"]=rows
             except Exception as exc:
                 st.error(str(exc))
