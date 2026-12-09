@@ -20,8 +20,25 @@ with lab:
     unlock_file=st.file_uploader("Historical unlock revisions (CSV)",type=["csv"])
     st.caption("Required columns: event_id, published_at, source, status, symbol, unlock_at, quantity, circulating_supply. Use verified publication dates and exact USDT symbols.")
     market_file=st.file_uploader("Historical market observations (CSV)",type=["csv"])
+    derivatives_path=Path("data/derivatives.sqlite")
+    use_derivatives=st.checkbox("Use cached Binance derivatives",disabled=market_file is not None or not derivatives_path.is_file())
+    if st.button("Download Binance derivatives"):
+        try:
+            from altcoin.derivatives_download import download
+            from altcoin.derivatives_cache import save
+            from datetime import datetime,timezone
+            lo=pd.Timestamp(start,tz="UTC").to_pydatetime()
+            hi=min((pd.Timestamp(end,tz="UTC")+pd.Timedelta(days=1)).to_pydatetime(),datetime.now(timezone.utc))
+            with st.spinner("Downloading funding and open interest"):
+                records,errors=download(symbol,lo,hi)
+                added=save(derivatives_path,records)
+            st.write({"observations":len(records),"new":added,"errors":errors})
+            st.caption("Downloaded observations are available only from their recorded retrieval time; historical availability is not assumed.")
+        except Exception as exc:
+            st.error(str(exc))
     sector=st.text_input("Sector identifier (optional)").strip().upper() or None
     options=selectable(historical_context=original_context)
+    if use_derivatives and market_file is None: options=list(dict.fromkeys(options+["ALT17"]))
     if market_file is not None: options=list(dict.fromkeys(options+["ALT17","ALT18"]+(["ALT19"] if sector else [])))
     archive_path=Path("data/unlock_observations.sqlite")
     use_archive=st.checkbox("Use collected unlock archive",disabled=not archive_path.is_file() or unlock_file is not None)
@@ -71,6 +88,14 @@ with lab:
                         path.write_bytes(payload)
                         market_records=load_market(path)
                     if not market_records: raise ValueError("Market CSV contains no observations")
+                elif use_derivatives:
+                    import hashlib
+                    from altcoin.derivatives_cache import load
+                    market_records=load(derivatives_path,symbol)
+                    if not market_records: raise ValueError("No cached derivatives for selected symbol")
+                    market_digest=hashlib.sha256(repr(market_records).encode()).hexdigest()
+                    if not any(r.published_at<hi for r in market_records):
+                        raise ValueError("No cached observations were available during the selected period")
                 context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions,market_records=market_records,sector=sector)
                 frame=resample(frame,tf,hi)
                 rows=frame.to_dict("records")
