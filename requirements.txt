@@ -1,5 +1,6 @@
 streamlit>=1.40,<2
-pandas>=2.2,<3
+pandas>=2.2.3,<3
+numpy>=1.26.4,<2.3
 pyarrow>=17
 duckdb>=1.1,<2
 pytest>=8,<10
