@@ -54,6 +54,10 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
                 signal=combinations.confirm(config_id,context["anchors"],context["evidence"],**args)
         else:
             return Outcome("blocked",reason="Adapter not integrated: "+config_id)
+        if signal is not None and context.get("bias_filter"):
+            from .bias_gate import gate
+            allowed,reason=gate(signal,rows,context.get("higher"))
+            if not allowed: return Outcome("filtered",reason=reason)
         return Outcome("signal",signal) if signal is not None else Outcome("no_signal")
     except Exception as exc:
         return Outcome("error",reason=type(exc).__name__+": "+str(exc))
