@@ -68,7 +68,10 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
         elif config_id.startswith(("COM","HC")):
             if config_id.startswith("HC") and not research_opt_in:
                 return Outcome("blocked",reason="Provisional rules require opt-in")
-            if config_id.split(":")[0] in ("COM01","COM02","COM03","COM04","HC01","HC02"):
+            family=config_id.split(":")[0]
+            if family in ("COM07","COM08") and ("unlock_events" not in context or not context.get("symbol")):
+                return Outcome("blocked",reason="Missing historical unlock dataset")
+            if family in ("COM01","COM02","COM03","COM04","COM07","COM08","HC01","HC02"):
                 from .confluence_context import build
                 anchors,evidence=build(rows,context,risk)
                 context=dict(context,anchors=anchors,evidence=evidence)
