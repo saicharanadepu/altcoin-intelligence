@@ -19,7 +19,7 @@ class Trade:
     fees:float
     pnl:float
 
-def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, fee=0.0005, slippage=0.0002, research_opt_in=False, atr_buffer=0.25, rr=2.0, should_stop=lambda:False):
+def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, fee=0.0005, slippage=0.0002, research_opt_in=False, atr_buffer=0.25, rr=2.0, should_stop=lambda:False, on_trade=lambda trade:None):
     if not isinstance(limit,int) or not 1<=limit<=BATCH_LIMIT or not all(isfinite(x) for x in (notional,fee,slippage)) or notional<=0 or not 0<=fee<1 or not 0<=slippage<1:
         raise ValueError("Invalid simulation parameters")
     rows=list(rows)
@@ -53,6 +53,7 @@ def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, f
                 fees=qty*(entry+exit_price)*fee
                 pnl=d*qty*(exit_price-entry)-fees
                 trades.append(Trade(s.side,stamp,bar["close_time"],entry,s.stop,s.target,exit_price,s.reason,why,fees,pnl))
+                on_trade(asdict(trades[-1]))
                 position=None
                 if len(trades)>=limit: break
         if position is None and i+1<len(rows):
