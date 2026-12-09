@@ -60,11 +60,36 @@ with machine:
         s,i=st.selectbox("Select trade",choices,format_func=lambda x:f"{x[0]} — trade {x[1]+1}")
         trade=results[s]["trades"][i]
         rows=st.session_state["replay_rows"]
-        cursor=st.slider("Replay candle",0,len(rows)-1,0,key=f"replay_{s}_{i}")
-        state=replay(rows,trade,rows[cursor]["close_time"])
-        st.write(state["status"])
-        chart=pd.DataFrame(state["candles"]).set_index("close_time")
-        for k in ("entry","stop","target"):
-            if k in state["trade"]: chart[k]=state["trade"][k]
-        st.line_chart(chart[[k for k in ("close","entry","stop","target") if k in chart]])
-        st.write(state["trade"])
+        import plotly.graph_objects as go
+        from bisect import bisect_left
+        stamps=[r["close_time"] for r in rows]
+        entry_idx=bisect_left(stamps,trade["entry_time"])
+        first=max(0,entry_idx-40)
+        key=f"replay_{s}_{i}"
+        if key not in st.session_state:
+            st.session_state[key]=first
+        speed=st.selectbox("Playback speed (candles per second)",[1,2,4],index=0)
+        playing=st.toggle("Play",key=key+"_play")
+        @st.fragment(run_every=1/speed if playing else None)
+        def render_replay():
+            if playing and st.session_state[key]<len(rows)-1:
+                st.session_state[key]+=1
+            left,right=st.columns(2)
+            if left.button("Previous candle",key=key+"_prev"):
+                st.session_state[key]=max(0,st.session_state[key]-1)
+            if right.button("Next candle",key=key+"_next"):
+                st.session_state[key]=min(len(rows)-1,st.session_state[key]+1)
+            cursor=st.slider("Replay candle",0,len(rows)-1,key=key)
+            state=replay(rows[max(0,cursor-149):cursor+1],trade,stamps[cursor])
+            chart=pd.DataFrame(state["candles"])
+            fig=go.Figure(go.Candlestick(x=chart.close_time,open=chart.open,high=chart.high,low=chart.low,close=chart.close,increasing_line_color="#16803c",decreasing_line_color="#c62828"))
+            for k,color in (("entry","#2563eb"),("stop","#c62828"),("target","#16803c")):
+                if k in state["trade"]:
+                    fig.add_hline(y=state["trade"][k],line_dash="dash",line_color=color,annotation_text=k.upper())
+            if "exit" in state["trade"] and chart.close_time.iloc[0]<=trade["exit_time"]:
+                fig.add_scatter(x=[trade["exit_time"]],y=[trade["exit"]],mode="markers",name="Exit")
+            fig.update_layout(template="plotly_white",xaxis_rangeslider_visible=False,height=550,margin=dict(l=10,r=10,t=25,b=10),yaxis_side="right")
+            st.plotly_chart(fig,use_container_width=True)
+            st.caption(str(stamps[cursor])+" | "+state["status"])
+            st.write(state["trade"])
+        render_replay()
