@@ -4,6 +4,12 @@ import pandas as pd
 def build_context(frame,tf):
     cutoff=frame.open_time.max()+pd.Timedelta(minutes=5)
     higher={k:resample(frame,k,cutoff) for k,v in FRAMES.items() if v>FRAMES[tf]}
+    daily=resample(frame,"1D",cutoff)
+    weekly=daily.set_index("open_time").resample("W-MON",label="left",closed="left")
+    w=weekly.agg({"open":"first","high":"max","low":"min","close":"last","volume":"sum"})
+    w=w[weekly.size()==7].dropna().reset_index()
+    w["close_time"]=w.open_time+pd.Timedelta(days=7)
+    higher["1W"]=w
     def at(stamp):
         closed={k:d.iloc[:d.close_time.searchsorted(stamp,side="right")].tail(500) for k,d in higher.items()}
         return {"higher":closed,"timeframe":tf,"as_of":stamp}
