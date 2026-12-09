@@ -1,7 +1,7 @@
 from .candle_store import FRAMES,resample
 import pandas as pd
 
-def build_context(frame,tf,*,symbol=None,unlock_revisions=None,market_records=None,sector=None,btc_frame=None):
+def build_context(frame,tf,*,symbol=None,unlock_revisions=None,market_records=None,sector=None,btc_frame=None,sector_at=None):
     if unlock_revisions is not None and not symbol:
         raise ValueError('Unlock history requires an exact symbol')
     revisions=tuple(unlock_revisions) if unlock_revisions is not None else None
@@ -31,6 +31,8 @@ def build_context(frame,tf,*,symbol=None,unlock_revisions=None,market_records=No
             context["market"]=snapshot(records,symbol,stamp,sector=sector)
         if btc_at is not None:
             context.setdefault("market",{"as_of":stamp}).update(btc_at(stamp))
+        if sector_at is not None:
+            context.setdefault("market",{"as_of":stamp}).update(sector_at(stamp))
         return context
     return at
 
