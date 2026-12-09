@@ -1,0 +1,12 @@
+services:
+  dashboard:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - altcoin_data:/app/data
+    mem_limit: 1g
+    cpus: 1.0
+volumes:
+  altcoin_data:
