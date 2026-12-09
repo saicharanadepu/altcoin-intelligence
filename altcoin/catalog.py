@@ -19,10 +19,10 @@ def catalog():
             else: state="standalone"
             rows.append(dict(id=s,name=item.get("name",s),group=group,readiness=state,duplicate_of="PA01:Breakout" if s=="ALT10" else None))
     from .legacy.smc_strategy_registry import configuration_ids,STRATEGIES
-    from .legacy_adapter import BASELINES,RSI_STANDALONE
+    from .legacy_adapter import BASELINES,RSI_STANDALONE,CONTEXT_IDS
     for s in sorted(configuration_ids()):
-        rows.append(dict(id=s,name=STRATEGIES[s.split(":")[0]][0],group="legacy",readiness="standalone" if s in BASELINES or s in RSI_STANDALONE else "upstream_required",duplicate_of=None))
+        rows.append(dict(id=s,name=STRATEGIES[s.split(":")[0]][0],group="legacy",readiness="standalone" if s in BASELINES or s in RSI_STANDALONE else "peer_required" if s.startswith("DOW09") else "historical_context" if s in CONTEXT_IDS else "upstream_required",duplicate_of=None))
     return rows
 
-def selectable(experimental=False):
-    return [r["id"] for r in catalog() if r["readiness"]=="standalone" or (experimental and r["readiness"]=="experimental")]
+def selectable(experimental=False,historical_context=False):
+    return [r["id"] for r in catalog() if r["readiness"]=="standalone" or (historical_context and r["readiness"]=="historical_context") or (experimental and r["readiness"]=="experimental")]
