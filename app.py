@@ -7,7 +7,7 @@ from altcoin.time_machine import replay
 
 st.set_page_config(page_title="Altcoin Intelligence",layout="wide")
 st.title("Altcoin Intelligence")
-lab,machine=st.tabs(["Backtesting Lab","Time Machine"])
+lab,machine,history=st.tabs(["Backtesting Lab","Time Machine","Historical Reports"])
 with lab:
     symbol=st.text_input("Coin","SOLUSDT").strip().upper()
     market=st.selectbox("Market",["spot","um"])
@@ -109,3 +109,7 @@ with machine:
             st.caption(str(stamps[cursor])+" | "+state["status"])
             st.write(state["trade"])
         render_replay()
+
+with history:
+    from altcoin.history_ui import render
+    render()
