@@ -12,3 +12,7 @@ def test_catalog():
 
     assert "SMC01:RSI-MOM-v1" in selectable()
     assert "SMC01:RSI-HTF-v1" not in selectable()
+
+    assert len(selectable(historical_context=True))==350
+    assert "DOW09" not in selectable(historical_context=True)
+    assert "SMC01:RSI-HTF-v1" in selectable(historical_context=True)
