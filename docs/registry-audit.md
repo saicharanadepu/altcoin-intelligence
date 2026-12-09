@@ -1,0 +1,2 @@
+# Initial source audit
+crypto/main smc_strategy_registry.py blob 9e3649cb99dad26395280ad326fec92c21bed97c: 28 base IDs (18 SMC, 10 DOW), five adaptive variants each, five liquidity-enhanced variants each: 308 configuration IDs in this registry. Other price action and pattern registries not yet audited. pairs.txt contains 183 unique entries; prior 186 count not yet reconciled. Existing unlock engine archives first_seen; historical publication and revisions need validation. Source repositories unchanged. No proprietary strategy code or pair list copied to public repository.
