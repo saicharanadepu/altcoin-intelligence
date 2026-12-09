@@ -38,9 +38,11 @@ def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, f
         p=checkpoint["position"]
         position=(Signal(**p[0]),*p[1:]) if p else None
     start=checkpoint["next_index"] if checkpoint else 0
+    if not isinstance(start,int) or not 0<=start<=len(rows) or len(trades)>limit:
+        raise ValueError("Checkpoint incompatible with simulation range or limit")
     def save(index):
         on_checkpoint(dict(next_index=index,trades=[asdict(t) for t in trades],counts=dict(counts),pending=asdict(pending) if pending else None,position=[asdict(position[0]),*position[1:]] if position else None))
-    for i in range(start,len(rows)):
+    for i in range(start,len(rows)) if len(trades)<limit else ():
         bar=rows[i]
         if should_stop():
             save(i); stopped=True; break
