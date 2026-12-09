@@ -3,6 +3,7 @@ import streamlit as st
 from pathlib import Path
 from altcoin.candle_store import FRAMES,resample,load_range
 from altcoin.live_session import LiveSession
+from altcoin.catalog import catalog,selectable
 from altcoin.time_machine import replay
 
 st.set_page_config(page_title="Altcoin Intelligence",layout="wide")
@@ -14,7 +15,11 @@ with lab:
     tf=st.selectbox("Timeframe",list(FRAMES))
     start=st.date_input("Start date")
     end=st.date_input("End date")
-    strategies=st.multiselect("Strategies (initial directional adapters)",[f"ALT{i:02}" for i in list(range(1,4))+list(range(5,16))]+["TECH_ENGULFING","TECH_PINBAR","TECH_FIB_RETRACE"],default=["ALT01"])
+    options=selectable()
+    all_strategies=st.checkbox("Select all standalone strategies")
+    strategies=options if all_strategies else st.multiselect("Strategies",options,default=["ALT01"])
+    with st.expander("Strategy readiness and dependencies"):
+        st.dataframe(pd.DataFrame(catalog()),use_container_width=True)
     workers=st.number_input("Workers",1,8,2)
     active=st.session_state.get("live_session")
     if st.button("Run backtest",disabled=active is not None and not active.done()):
