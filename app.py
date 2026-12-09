@@ -38,7 +38,11 @@ with lab:
         except Exception as exc:
             st.error(str(exc))
     sector=st.text_input("Sector identifier (optional)").strip().upper() or None
+    use_sector=st.checkbox("Calculate fixed-basket sector rotation")
+    sector_input=st.text_input("Sector basket (comma-separated USDT symbols)",disabled=not use_sector)
+    market_input=st.text_input("Market basket (comma-separated USDT symbols)",disabled=not use_sector)
     options=selectable(historical_context=original_context)
+    if use_sector: options=list(dict.fromkeys(options+["ALT19"]))
     if use_btc: options=list(dict.fromkeys(options+["ALT18"]))
     if use_derivatives and market_file is None: options=list(dict.fromkeys(options+["ALT17"]))
     if market_file is not None: options=list(dict.fromkeys(options+["ALT17","ALT18"]+(["ALT19"] if sector else [])))
@@ -104,10 +108,30 @@ with lab:
                     import hashlib
                     btc_frame=frame if symbol=="BTCUSDT" else load_range("BTCUSDT",start,end,market,on_progress=lambda done,total,label:progress.progress(done/total,text=f"BTC: {done}/{total} days — {label}"))
                     btc_digest=hashlib.sha256(pd.util.hash_pandas_object(btc_frame,index=False).values.tobytes()).hexdigest()
-                context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions,market_records=market_records,sector=sector,btc_frame=btc_frame)
+                sector_at=None
+                sector_digest=None
+                if use_sector:
+                    import hashlib
+                    from altcoin.sector_context import build_sector_context
+                    def parse_basket(value):
+                        items=list(dict.fromkeys(x.strip().upper() for x in value.split(",") if x.strip()))
+                        if not 2<=len(items)<=20 or any(not x.isalnum() or not x.endswith("USDT") for x in items):
+                            raise ValueError("Each basket requires 2–20 exact USDT symbols")
+                        return items
+                    sector_symbols=parse_basket(sector_input)
+                    market_symbols=parse_basket(market_input)
+                    if symbol not in sector_symbols: raise ValueError("Selected coin must belong to sector basket")
+                    frames={}
+                    digest=hashlib.sha256(repr((sector_symbols,market_symbols)).encode())
+                    for asset in sorted(set(sector_symbols+market_symbols)):
+                        frames[asset]=frame if asset==symbol else btc_frame if asset=="BTCUSDT" and btc_frame is not None else load_range(asset,start,end,market,on_progress=lambda done,total,label:progress.progress(done/total,text=f"{asset}: {done}/{total} days — {label}"))
+                        digest.update(pd.util.hash_pandas_object(frames[asset],index=False).values.tobytes())
+                    sector_digest=digest.hexdigest()
+                    sector_at=build_sector_context(frames,sector_symbols,market_symbols)
+                context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions,market_records=market_records,sector=sector,btc_frame=btc_frame,sector_at=sector_at)
                 frame=resample(frame,tf,hi)
                 rows=frame.to_dict("records")
-                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end),unlock_digest,market_digest,sector,btc_digest],context_at=context_at)
+                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end),unlock_digest,market_digest,sector,btc_digest,sector_digest],context_at=context_at)
                 st.session_state["replay_rows"]=rows
             except Exception as exc:
                 st.error(str(exc))
