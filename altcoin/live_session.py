@@ -19,6 +19,9 @@ class LiveSession:
             db.execute('CREATE TABLE IF NOT EXISTS live_batches (batch TEXT, strategy TEXT, result TEXT, PRIMARY KEY(batch,strategy))')
         with sqlite3.connect(db_path) as db:
             db.execute('CREATE TABLE IF NOT EXISTS checkpoints (batch TEXT, strategy TEXT, state TEXT, PRIMARY KEY(batch,strategy))')
+        with sqlite3.connect(db_path) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS batch_metadata (batch TEXT PRIMARY KEY, metadata TEXT NOT NULL)")
+            db.execute("INSERT OR IGNORE INTO batch_metadata VALUES (?,?)",(self.identity,json.dumps(identity,default=str)))
         self.lock=Lock()
         self.stop_event=Event()
         self.results={s:{"status":"waiting","trades":[]} for s in strategies}
