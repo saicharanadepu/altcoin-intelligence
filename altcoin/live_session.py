@@ -5,7 +5,7 @@ from copy import deepcopy
 import sqlite3,json,hashlib
 from pathlib import Path
 import pandas as pd
-from .backtest import run
+from .backtest import run, BATCH_LIMIT
 
 class LiveSession:
     def __init__(self,strategies,rows,workers=2,*,identity=None,context_at=None,db_path='data/live_results.sqlite'):
@@ -15,7 +15,7 @@ class LiveSession:
         self.context_at=context_at
         self.db_path=db_path
         Path(db_path).parent.mkdir(parents=True,exist_ok=True)
-        self.identity=hashlib.sha256(json.dumps([identity,self.rows,'engine-v2'],default=str,sort_keys=True).encode()).hexdigest()
+        self.identity=hashlib.sha256(json.dumps([identity,self.rows,'engine-v3',BATCH_LIMIT],default=str,sort_keys=True).encode()).hexdigest()
         with sqlite3.connect(db_path) as db:
             db.execute('CREATE TABLE IF NOT EXISTS live_batches (batch TEXT, strategy TEXT, result TEXT, PRIMARY KEY(batch,strategy))')
         with sqlite3.connect(db_path) as db:
