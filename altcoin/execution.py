@@ -68,7 +68,11 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
         elif config_id.startswith(("COM","HC")):
             if config_id.startswith("HC") and not research_opt_in:
                 return Outcome("blocked",reason="Provisional rules require opt-in")
-            if "anchors" not in context or "evidence" not in context:
+            if config_id.split(":")[0] in ("COM01","COM02","COM03","COM04","HC01","HC02"):
+                from .confluence_context import build
+                anchors,evidence=build(rows,context,risk)
+                context=dict(context,anchors=anchors,evidence=evidence)
+            elif "anchors" not in context or "evidence" not in context:
                 return Outcome("blocked",reason="Missing upstream confirmations")
             args=dict(close_time=rows[-1]["close_time"])
             if config_id.startswith("HC"):
