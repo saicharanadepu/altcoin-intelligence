@@ -1,0 +1,2 @@
+# Oracle Cloud deployment target
+Ubuntu ARM64, Python virtual environment, systemd backend and dashboard services, persistent data outside Git, reverse proxy with TLS and authentication. Verify Always Free eligibility in console. Start with one backtest worker and benchmark before increasing concurrency. No separate monitoring runner. Do not expose Streamlit directly to the public internet. Deployment scripts pending application integration.
