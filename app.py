@@ -17,7 +17,10 @@ with lab:
     start=st.date_input("Start date")
     end=st.date_input("End date")
     original_context=st.checkbox("Include original HTF and liquidity strategies",value=True)
+    unlock_file=st.file_uploader("Historical unlock revisions (CSV)",type=["csv"])
+    st.caption("Required columns: event_id, published_at, source, status, symbol, unlock_at, quantity, circulating_supply. Use verified publication dates and exact USDT symbols.")
     options=selectable(historical_context=original_context)
+    if unlock_file is not None: options=list(dict.fromkeys(options+["ALT20"]))
     all_strategies=st.checkbox("Select all available strategies")
     strategies=options if all_strategies else st.multiselect("Strategies",options,default=["ALT01"])
     with st.expander("Strategy readiness and dependencies"):
@@ -33,10 +36,22 @@ with lab:
                 frame=load_range(symbol,start,end,market,on_progress=lambda done,total,label:progress.progress(done/total,text=f"{done}/{total} days ready — {label}"))
                 hi=pd.Timestamp(end,tz="UTC")+pd.Timedelta(days=1)
                 from altcoin.historical_context import build_context
-                context_at=build_context(frame,tf)
+                revisions=None
+                unlock_digest=None
+                if unlock_file is not None:
+                    import hashlib,tempfile
+                    from altcoin.unlock_store import load_csv
+                    payload=unlock_file.getvalue()
+                    unlock_digest=hashlib.sha256(payload).hexdigest()
+                    with tempfile.TemporaryDirectory() as folder:
+                        path=Path(folder)/"unlock.csv"
+                        path.write_bytes(payload)
+                        revisions=load_csv(path)
+                    if not revisions: raise ValueError("Unlock CSV contains no revisions")
+                context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions)
                 frame=resample(frame,tf,hi)
                 rows=frame.to_dict("records")
-                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end)],context_at=context_at)
+                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end),unlock_digest],context_at=context_at)
                 st.session_state["replay_rows"]=rows
             except Exception as exc:
                 st.error(str(exc))
