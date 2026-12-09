@@ -9,7 +9,7 @@ BASELINES=tuple(s for s in STRATEGIES if s not in ("DOW06","DOW09"))
 
 RSI_STANDALONE=tuple(s+':'+v for s in BASELINES for v in VARIANTS if v!='RSI-HTF-v1')
 
-CONTEXT_IDS=tuple(s+suffix for s in (*BASELINES,"DOW06") for suffix in (("",) if s=="DOW06" else ()) + (":RSI-HTF-v1",) + tuple(":"+v+":LIQ" for v in VARIANTS) + (tuple(":"+v for v in VARIANTS if v!="RSI-HTF-v1") if s=="DOW06" else ()))
+CONTEXT_IDS=tuple(s+suffix for s in (*BASELINES,"DOW06","DOW09") for suffix in (("",) if s in ("DOW06","DOW09") else ()) + (":RSI-HTF-v1",) + tuple(":"+v+":LIQ" for v in VARIANTS) + (tuple(":"+v for v in VARIANTS if v!="RSI-HTF-v1") if s in ("DOW06","DOW09") else ()))
 
 def evaluate_base(s,rows,context=None):
     context=context or {}
@@ -24,7 +24,7 @@ def evaluate_base(s,rows,context=None):
     htf=next(iter(higher.values()),None)
     candidates=[]
     for side in (1,-1):
-        out=detect(d,side,STRATEGIES[s][0],htf=htf)
+        out=detect(d,side,STRATEGIES[s][0],htf=htf,peer=context.get("peer_frame"))
         if "Reference entry" not in out: continue
         stamp=pd.to_datetime(out.get("Signal UTC"),utc=True,errors="coerce")
         if pd.isna(stamp) or int(stamp.timestamp())!=d.timestamp.iloc[-1]: continue
