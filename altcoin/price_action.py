@@ -1,8 +1,8 @@
-"""Experimental PA01–PA03. Input must be contiguous closed OHLC candles."""
+"""Experimental PA01–PA07. Input must be contiguous closed OHLC candles."""
 from math import isfinite
 from .unlock_strategy import Signal
 
-SUPPORTED = ("PA01", "PA02", "PA03")
+SUPPORTED = ("PA01", "PA02", "PA03", "PA04", "PA05", "PA06", "PA07")
 
 def detect(rows, scenario, mode, *, atr_buffer=0.25, rr=2.0):
     if scenario not in SUPPORTED or mode not in ("Early","Breakout","Retest"):
@@ -35,11 +35,22 @@ def detect(rows, scenario, mode, *, atr_buffer=0.25, rr=2.0):
     elif scenario=="PA02":
         buy=lo<=s["low"]<=lo+0.25*atr and lower>=2*body and s["close"]>s["open"]
         sell=hi-0.25*atr<=s["high"]<=hi and upper>=2*body and s["close"]<s["open"]
-    else:
+    elif scenario=="PA03":
         if hi-lo>5*atr:
             return None
         buy=s["open"]<lo<s["close"]
         sell=s["open"]>hi>s["close"]
+    elif scenario=="PA04":
+        buy=False
+        sell=hist[-1]["close"]>max(r["high"] for r in hist[:-1]) and s["close"]<max(r["high"] for r in hist[:-1])
+    elif scenario=="PA05":
+        buy=hist[-1]["close"]<min(r["low"] for r in hist[:-1]) and s["close"]>min(r["low"] for r in hist[:-1])
+        sell=False
+    else:
+        old=hist[:-1]; b=hist[-1]
+        support=min(r["low"] for r in old); resistance=max(r["high"] for r in old)
+        buy=scenario=="PA07" and b["close"]>resistance and resistance-0.25*atr<=s["low"]<=resistance+0.25*atr and s["close"]>resistance
+        sell=scenario=="PA06" and b["close"]<support and support-0.25*atr<=s["high"]<=support+0.25*atr and s["close"]<support
     if buy==sell:
         return None
     level=s["high"] if buy else s["low"]
