@@ -10,6 +10,6 @@ def test_completed_checkpoint_does_not_execute(monkeypatch):
     rows=[dict(open=100,high=101,low=99,close=100,close_time=i) for i in range(3)]
     result=run("test",rows,checkpoint=checkpoint)
     assert result["status"]=="complete"
-    assert result["completed"]==500
-    assert result["side_metrics"]["BUY"]["wins"]==500
+    assert result["completed"]==BATCH_LIMIT
+    assert result["side_metrics"]["BUY"]["wins"]==BATCH_LIMIT
     assert result["side_metrics"]["SHORT"]["completed"]==0
