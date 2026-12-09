@@ -14,9 +14,11 @@ class LiveSession:
         self.rows=tuple(rows)
         self.db_path=db_path
         Path(db_path).parent.mkdir(parents=True,exist_ok=True)
-        self.identity=hashlib.sha256(json.dumps([identity,self.rows,'engine-v1'],default=str,sort_keys=True).encode()).hexdigest()
+        self.identity=hashlib.sha256(json.dumps([identity,self.rows,'engine-v2'],default=str,sort_keys=True).encode()).hexdigest()
         with sqlite3.connect(db_path) as db:
             db.execute('CREATE TABLE IF NOT EXISTS live_batches (batch TEXT, strategy TEXT, result TEXT, PRIMARY KEY(batch,strategy))')
+        with sqlite3.connect(db_path) as db:
+            db.execute('CREATE TABLE IF NOT EXISTS checkpoints (batch TEXT, strategy TEXT, state TEXT, PRIMARY KEY(batch,strategy))')
         self.lock=Lock()
         self.stop_event=Event()
         self.results={s:{"status":"waiting","trades":[]} for s in strategies}
@@ -47,7 +49,18 @@ class LiveSession:
                 self.results[s]["trades"].append(trade)
                 self._save(s,self.results[s])
         try:
-            result=run(s,self.rows,should_stop=self.stop_event.is_set,on_trade=on_trade)
+            with sqlite3.connect(self.db_path) as db:
+                saved=db.execute('SELECT state FROM checkpoints WHERE batch=? AND strategy=?',(self.identity,s)).fetchone()
+            checkpoint=json.loads(saved[0]) if saved else None
+            if checkpoint:
+                for t in checkpoint["trades"]:
+                    for k in ("entry_time","exit_time"): t[k]=pd.Timestamp(t[k])
+                if checkpoint["position"]: checkpoint["position"][3]=pd.Timestamp(checkpoint["position"][3])
+                with self.lock: self.results[s]["trades"]=list(checkpoint["trades"])
+            def save_checkpoint(state):
+                with sqlite3.connect(self.db_path,timeout=30) as db:
+                    db.execute('INSERT OR REPLACE INTO checkpoints VALUES (?,?,?)',(self.identity,s,json.dumps(state,default=str)))
+            result=run(s,self.rows,should_stop=self.stop_event.is_set,on_trade=on_trade,checkpoint=checkpoint,on_checkpoint=save_checkpoint)
             with self.lock:
                 self.results[s]=result
                 self._save(s,result)
