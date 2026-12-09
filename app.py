@@ -15,8 +15,9 @@ with lab:
     tf=st.selectbox("Timeframe",list(FRAMES))
     start=st.date_input("Start date")
     end=st.date_input("End date")
-    options=selectable()
-    all_strategies=st.checkbox("Select all standalone strategies")
+    original_context=st.checkbox("Include original HTF and liquidity strategies",value=True)
+    options=selectable(historical_context=original_context)
+    all_strategies=st.checkbox("Select all available strategies")
     strategies=options if all_strategies else st.multiselect("Strategies",options,default=["ALT01"])
     with st.expander("Strategy readiness and dependencies"):
         st.dataframe(pd.DataFrame(catalog()),use_container_width=True)
