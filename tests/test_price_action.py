@@ -14,4 +14,10 @@ def test_sweep_buy(mode):
 
 def test_unsupported():
     with pytest.raises(ValueError):
-        detect([],"PA12","Early")
+        detect([],"PA99","Early")
+
+@pytest.mark.parametrize("scenario",[f"PA{i:02}" for i in range(8,13)])
+@pytest.mark.parametrize("mode",["Early","Breakout","Retest"])
+def test_new_configurations_accept_flat_history(scenario,mode):
+    rows=[dict(close_time=i,open=100,high=101,low=99,close=100) for i in range(24)]
+    assert detect(rows,scenario,mode) is None
