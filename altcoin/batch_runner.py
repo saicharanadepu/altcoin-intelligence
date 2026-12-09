@@ -2,6 +2,8 @@
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
+import pandas as pd
 from .backtest import BATCH_LIMIT
 from concurrent.futures import ThreadPoolExecutor,wait,FIRST_COMPLETED
 from dataclasses import dataclass
@@ -27,8 +29,17 @@ def execute(jobs,db_path,*,workers=2,stop_event=None,on_progress=lambda event:No
     def stopped():
         return stop_event is not None and stop_event.is_set()
     def task(job, key, checkpoint):
+        if checkpoint and job.rows:
+            def restore(value, sample):
+                return pd.Timestamp(value) if isinstance(sample,pd.Timestamp) else value
+            sample=job.rows[0]
+            for trade in checkpoint["trades"]:
+                trade["entry_time"]=restore(trade["entry_time"],sample.get("open_time",sample["close_time"]))
+                trade["exit_time"]=restore(trade["exit_time"],sample["close_time"])
+            if checkpoint["position"]:
+                checkpoint["position"][3]=restore(checkpoint["position"][3],sample.get("open_time",sample["close_time"]))
         def save(state):
-            with sqlite3.connect(db_path,timeout=30) as conn:
+            with closing(sqlite3.connect(db_path,timeout=30)) as conn, conn:
                 conn.execute("INSERT OR REPLACE INTO checkpoints VALUES (?,?)",(key,json.dumps(state,default=str)))
         return run(job.strategy,job.rows,should_stop=stopped,checkpoint=checkpoint,on_checkpoint=save,**job.settings)
     db=sqlite3.connect(db_path)
