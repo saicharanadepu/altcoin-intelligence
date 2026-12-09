@@ -19,7 +19,7 @@ class Trade:
     fees:float
     pnl:float
 
-def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, fee=0.0005, slippage=0.0002, research_opt_in=False, atr_buffer=0.25, rr=2.0, should_stop=lambda:False, on_trade=lambda trade:None):
+def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, fee=0.0005, slippage=0.0002, research_opt_in=False, atr_buffer=0.25, rr=2.0, should_stop=lambda:False, on_trade=lambda trade:None, checkpoint=None, on_checkpoint=lambda state:None):
     if not isinstance(limit,int) or not 1<=limit<=BATCH_LIMIT or not all(isfinite(x) for x in (notional,fee,slippage)) or notional<=0 or not 0<=fee<1 or not 0<=slippage<1:
         raise ValueError("Invalid simulation parameters")
     rows=list(rows)
@@ -30,9 +30,20 @@ def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, f
     if any(a["close_time"]>=b["close_time"] for a,b in zip(rows,rows[1:])):
         raise ValueError("Unordered candles")
     trades=[]; pending=None; position=None; counts={}; stopped=False
-    for i,bar in enumerate(rows):
+    from .unlock_strategy import Signal
+    if checkpoint:
+        trades=[Trade(**t) for t in checkpoint["trades"]]
+        counts=dict(checkpoint["counts"])
+        pending=Signal(**checkpoint["pending"]) if checkpoint["pending"] else None
+        p=checkpoint["position"]
+        position=(Signal(**p[0]),*p[1:]) if p else None
+    start=checkpoint["next_index"] if checkpoint else 0
+    def save(index):
+        on_checkpoint(dict(next_index=index,trades=[asdict(t) for t in trades],counts=dict(counts),pending=asdict(pending) if pending else None,position=[asdict(position[0]),*position[1:]] if position else None))
+    for i in range(start,len(rows)):
+        bar=rows[i]
         if should_stop():
-            stopped=True; break
+            save(i); stopped=True; break
         o,h,l=bar["open"],bar["high"],bar["low"]
         if pending is not None:
             s=pending; pending=None; d=1 if s.side=="BUY" else -1
@@ -55,12 +66,14 @@ def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, f
                 trades.append(Trade(s.side,stamp,bar["close_time"],entry,s.stop,s.target,exit_price,s.reason,why,fees,pnl))
                 on_trade(asdict(trades[-1]))
                 position=None
-                if len(trades)>=limit: break
+                if len(trades)>=limit:
+                    save(i+1); break
         if position is None and i+1<len(rows):
             context=context_at(bar["close_time"]) if context_at else None
             outcome=evaluate(config_id,rows[max(0,i-499):i+1],context=context,research_opt_in=research_opt_in,atr_buffer=atr_buffer,rr=rr)
             counts[outcome.status]=counts.get(outcome.status,0)+1
             if outcome.status=="signal": pending=outcome.signal
+        if i%100==0 or i==len(rows)-1 or (trades and trades[-1].exit_time==bar["close_time"]): save(i+1)
     wins=sum(t.pnl>0 for t in trades); losses=sum(t.pnl<0 for t in trades)
     equity=peak=drawdown=0.0
     for t in trades:
