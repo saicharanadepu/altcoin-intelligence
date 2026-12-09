@@ -18,6 +18,10 @@ def catalog():
             elif s in {"TECH_WAVE_PROXY","TECH_PITCHFORK","TECH_GANN_GRID"}: state="experimental"
             else: state="standalone"
             rows.append(dict(id=s,name=item.get("name",s),group=group,readiness=state,duplicate_of="PA01:Breakout" if s=="ALT10" else None))
+    from .legacy.smc_strategy_registry import configuration_ids,STRATEGIES
+    from .legacy_adapter import BASELINES
+    for s in sorted(configuration_ids()):
+        rows.append(dict(id=s,name=STRATEGIES[s.split(":")[0]][0],group="legacy",readiness="standalone" if s in BASELINES else "upstream_required",duplicate_of=None))
     return rows
 
 def selectable(experimental=False):
