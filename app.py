@@ -20,7 +20,9 @@ with lab:
     unlock_file=st.file_uploader("Historical unlock revisions (CSV)",type=["csv"])
     st.caption("Required columns: event_id, published_at, source, status, symbol, unlock_at, quantity, circulating_supply. Use verified publication dates and exact USDT symbols.")
     options=selectable(historical_context=original_context)
-    if unlock_file is not None: options=list(dict.fromkeys(options+["ALT20"]))
+    archive_path=Path("data/unlock_observations.sqlite")
+    use_archive=st.checkbox("Use collected unlock archive",disabled=not archive_path.is_file() or unlock_file is not None)
+    if unlock_file is not None or use_archive: options=list(dict.fromkeys(options+["ALT20"]))
     all_strategies=st.checkbox("Select all available strategies")
     strategies=options if all_strategies else st.multiselect("Strategies",options,default=["ALT01"])
     with st.expander("Strategy readiness and dependencies"):
@@ -48,6 +50,12 @@ with lab:
                         path.write_bytes(payload)
                         revisions=load_csv(path)
                     if not revisions: raise ValueError("Unlock CSV contains no revisions")
+                elif use_archive:
+                    import hashlib
+                    from altcoin.unlock_collector import load_observations
+                    revisions=load_observations(archive_path)
+                    if not revisions: raise ValueError("Unlock archive is empty")
+                    unlock_digest=hashlib.sha256(repr(revisions).encode()).hexdigest()
                 context_at=build_context(frame,tf,symbol=symbol,unlock_revisions=revisions)
                 frame=resample(frame,tf,hi)
                 rows=frame.to_dict("records")
