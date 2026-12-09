@@ -24,6 +24,20 @@ def build(rows,context,risk):
                     for event in context["unlock_events"] if event.symbol==symbol and event.published_at<=stamp]
         candidates=[signal for signal in candidates if signal is not None]
         if len(candidates)==1: add("unlock",candidates[0])
+    market=context.get("market",{})
+    if market.get("as_of")==stamp:
+        from .market_context import detect
+        oi=detect(rows,"ALT17",market,**risk)
+        add("oi_reversal",oi)
+        add("derivatives",oi)
+        funding=market.get("funding")
+        if funding is not None and abs(funding)>=0.0005:
+            evidence.setdefault("funding",Evidence("BUY" if funding<0 else "SHORT",stamp))
+        add("sector_rotation",detect(rows,"ALT19",market,**risk))
+        for key,name in (("relative_strength","relative_strength"),("btc_return","btc_regime")):
+            value=market.get(key)
+            if value is not None and value!=0:
+                evidence.setdefault(name,Evidence("BUY" if value>0 else "SHORT",stamp))
     if len(rows)>=21:
         last=rows[-1]
         avg=sum(r["volume"] for r in rows[-21:-1])/20
