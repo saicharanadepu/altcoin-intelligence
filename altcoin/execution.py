@@ -25,6 +25,13 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
             signal=evaluate_base(config_id,rows,context)
         elif config_id in BASELINES or config_id in RSI_STANDALONE:
             signal=evaluate_base(config_id,rows)
+        elif config_id.endswith(":PA") and config_id.split(":")[0] in ("SMC04","SMC07","SMC10","SMC12","SMC18"):
+            from .smc_price_action import confirm
+            if not research_opt_in:
+                return Outcome("blocked",reason="Experimental SMC/PA mapping requires opt-in")
+            base_id=config_id.split(":")[0]
+            base=evaluate_base(base_id,rows)
+            signal=confirm(base_id,base,rows,signal_close_time=rows[-1]["close_time"],**risk)
         elif config_id in ("ALT01","ALT02","ALT03","ALT04"):
             if config_id=="ALT04" and not context.get("peer_returns"):
                 return Outcome("blocked",reason="Missing synchronized peer returns")
