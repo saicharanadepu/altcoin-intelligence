@@ -9,8 +9,11 @@ BASELINES=tuple(s for s in STRATEGIES if s not in ("DOW06","DOW09"))
 
 RSI_STANDALONE=tuple(s+':'+v for s in BASELINES for v in VARIANTS if v!='RSI-HTF-v1')
 
-def evaluate_base(s,rows):
+def evaluate_base(s,rows,context=None):
+    context=context or {}
     config=s
+    liquidity=s.endswith(':LIQ')
+    if liquidity: s=s[:-4]
     s,_,variant=s.partition(':')
     if len(rows)<100: return None
     d=pd.DataFrame(rows)
@@ -21,8 +24,16 @@ def evaluate_base(s,rows):
         if "Reference entry" not in out: continue
         stamp=pd.to_datetime(out.get("Signal UTC"),utc=True,errors="coerce")
         if pd.isna(stamp) or int(stamp.timestamp())!=d.timestamp.iloc[-1]: continue
-        if variant and variant not in confirmations(d,side,False): continue
+        from .historical_context import structure_bias
+        higher=context.get("higher",{})
+        aligned=bool(higher) and all(structure_bias(f)==("Bullish" if side==1 else "Bearish") for f in higher.values())
+        if variant and variant not in confirmations(d,side,aligned): continue
         entry,stop,target=(float(out[k]) for k in ("Reference entry","Stop","TP2"))
         if not all(isfinite(v) and v>0 for v in (entry,stop,target)) or side*(entry-stop)<=0 or side*(target-entry)<=0: continue
+        if liquidity:
+            from .legacy.liquidity_exits import plan_exits
+            plan=plan_exits(d,entry,side,stop,signal_close=rows[-1]["close_time"],daily=higher.get("1D"))
+            if not plan["accepted"]: continue
+            stop=plan["stop"]; target=plan["targets"][1]["price"]
         candidates.append(Signal("BUY" if side==1 else "SHORT",entry,stop,target,config+" "+str(out.get("Events",out.get("Model",s)))))
     return candidates[0] if len(candidates)==1 else None
