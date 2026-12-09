@@ -1,7 +1,10 @@
 from .candle_store import FRAMES,resample
 import pandas as pd
 
-def build_context(frame,tf):
+def build_context(frame,tf,*,symbol=None,unlock_revisions=None):
+    if unlock_revisions is not None and not symbol:
+        raise ValueError('Unlock history requires an exact symbol')
+    revisions=tuple(unlock_revisions) if unlock_revisions is not None else None
     cutoff=frame.open_time.max()+pd.Timedelta(minutes=5)
     higher={k:resample(frame,k,cutoff) for k,v in FRAMES.items() if v>FRAMES[tf]}
     daily=resample(frame,"1D",cutoff)
@@ -12,7 +15,11 @@ def build_context(frame,tf):
     higher["1W"]=w
     def at(stamp):
         closed={k:d.iloc[:d.close_time.searchsorted(stamp,side="right")].tail(500) for k,d in higher.items()}
-        return {"higher":closed,"timeframe":tf,"as_of":stamp}
+        context={"higher":closed,"timeframe":tf,"as_of":stamp}
+        if revisions is not None:
+            from .unlock_store import known_events
+            context.update(symbol=symbol,unlock_events=known_events(revisions,stamp,symbol))
+        return context
     return at
 
 def structure_bias(d):
