@@ -2,9 +2,9 @@ from altcoin.catalog import catalog,selectable
 
 def test_catalog():
     rows=catalog()
-    assert len(rows)==115
-    assert len({r["id"] for r in rows})==115
-    assert len(selectable())==53
+    assert len(rows)==423
+    assert len({r["id"] for r in rows})==423
+    assert len(selectable())==79
     assert "ALT04" not in selectable()
     assert "PA12:Retest" in selectable()
     assert "TECH_WAVE_PROXY" in selectable(True)
