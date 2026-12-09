@@ -1,0 +1,556 @@
+{
+  "strategies": [
+    {
+      "id": "ALT01",
+      "name": "Donchian breakout",
+      "group": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "ALT02",
+      "name": "Time-series momentum",
+      "group": "Trend Continuation",
+      "status": "planned"
+    },
+    {
+      "id": "ALT03",
+      "name": "Moving-average trend following",
+      "group": "Trend Continuation",
+      "status": "planned"
+    },
+    {
+      "id": "ALT04",
+      "name": "Cross-sectional momentum",
+      "group": "Altcoin Intelligence",
+      "status": "planned"
+    },
+    {
+      "id": "ALT05",
+      "name": "Volatility-compression breakout",
+      "group": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "ALT06",
+      "name": "Trend-pullback continuation",
+      "group": "Trend Continuation",
+      "status": "planned"
+    },
+    {
+      "id": "ALT07",
+      "name": "Support/resistance breakout-retest",
+      "group": "Trend Continuation",
+      "status": "planned"
+    },
+    {
+      "id": "ALT08",
+      "name": "Statistical mean reversion",
+      "group": "Mean Reversion",
+      "status": "planned"
+    },
+    {
+      "id": "ALT09",
+      "name": "Bollinger reversal",
+      "group": "Mean Reversion",
+      "status": "planned"
+    },
+    {
+      "id": "ALT10",
+      "name": "Liquidity-sweep reversal",
+      "group": "Smart Money Reversal",
+      "status": "planned"
+    },
+    {
+      "id": "ALT11",
+      "name": "SMC structure-break/FVG retest",
+      "group": "Smart Money Reversal",
+      "status": "planned"
+    },
+    {
+      "id": "ALT12",
+      "name": "Wyckoff",
+      "group": "Smart Money Reversal",
+      "status": "planned"
+    },
+    {
+      "id": "ALT13",
+      "name": "Volume-profile reversal",
+      "group": "Mean Reversion",
+      "status": "planned"
+    },
+    {
+      "id": "ALT14",
+      "name": "VWAP deviation reversal",
+      "group": "Mean Reversion",
+      "status": "planned"
+    },
+    {
+      "id": "ALT15",
+      "name": "RSI divergence",
+      "group": "Smart Money Reversal",
+      "status": "planned"
+    },
+    {
+      "id": "ALT16",
+      "name": "Funding-rate carry",
+      "group": "Derivatives Intelligence",
+      "status": "planned"
+    },
+    {
+      "id": "ALT17",
+      "name": "Open-interest/funding reversal",
+      "group": "Derivatives Intelligence",
+      "status": "planned"
+    },
+    {
+      "id": "ALT18",
+      "name": "BTC-led altcoin momentum",
+      "group": "Altcoin Intelligence",
+      "status": "planned"
+    },
+    {
+      "id": "ALT19",
+      "name": "Sector rotation and relative strength",
+      "group": "Altcoin Intelligence",
+      "status": "planned"
+    },
+    {
+      "id": "ALT20",
+      "name": "Token unlock event trading",
+      "group": "Altcoin Intelligence",
+      "status": "planned"
+    }
+  ],
+  "price_action": [
+    {
+      "id": "PA01:Early",
+      "name": "Liquidity sweep reversal",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA01:Breakout",
+      "name": "Liquidity sweep reversal",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA01:Retest",
+      "name": "Liquidity sweep reversal",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA02:Early",
+      "name": "Rejection without sweep",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA02:Breakout",
+      "name": "Rejection without sweep",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA02:Retest",
+      "name": "Rejection without sweep",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA03:Early",
+      "name": "Consolidation fakeout",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA03:Breakout",
+      "name": "Consolidation fakeout",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA03:Retest",
+      "name": "Consolidation fakeout",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA04:Early",
+      "name": "Bull trap",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA04:Breakout",
+      "name": "Bull trap",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA04:Retest",
+      "name": "Bull trap",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA05:Early",
+      "name": "Bear trap",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA05:Breakout",
+      "name": "Bear trap",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA05:Retest",
+      "name": "Bear trap",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA06:Early",
+      "name": "Support to resistance flip",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA06:Breakout",
+      "name": "Support to resistance flip",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA06:Retest",
+      "name": "Support to resistance flip",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA07:Early",
+      "name": "Resistance to support flip",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA07:Breakout",
+      "name": "Resistance to support flip",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA07:Retest",
+      "name": "Resistance to support flip",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA08:Early",
+      "name": "Bull flag continuation",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA08:Breakout",
+      "name": "Bull flag continuation",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA08:Retest",
+      "name": "Bull flag continuation",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA09:Early",
+      "name": "Bear flag continuation",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA09:Breakout",
+      "name": "Bear flag continuation",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA09:Retest",
+      "name": "Bear flag continuation",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA10:Early",
+      "name": "Accumulation breakout",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA10:Breakout",
+      "name": "Accumulation breakout",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA10:Retest",
+      "name": "Accumulation breakout",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA11:Early",
+      "name": "Distribution breakdown",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA11:Breakout",
+      "name": "Distribution breakdown",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA11:Retest",
+      "name": "Distribution breakdown",
+      "entry": "Retest",
+      "status": "planned"
+    },
+    {
+      "id": "PA12:Early",
+      "name": "Volatility compression and expansion",
+      "entry": "Early",
+      "status": "planned"
+    },
+    {
+      "id": "PA12:Breakout",
+      "name": "Volatility compression and expansion",
+      "entry": "Breakout",
+      "status": "planned"
+    },
+    {
+      "id": "PA12:Retest",
+      "name": "Volatility compression and expansion",
+      "entry": "Retest",
+      "status": "planned"
+    }
+  ],
+  "smc_price_action": [
+    {
+      "id": "SMC04:PA",
+      "base": "SMC04",
+      "status": "planned"
+    },
+    {
+      "id": "SMC07:PA",
+      "base": "SMC07",
+      "status": "planned"
+    },
+    {
+      "id": "SMC10:PA",
+      "base": "SMC10",
+      "status": "planned"
+    },
+    {
+      "id": "SMC12:PA",
+      "base": "SMC12",
+      "status": "planned"
+    },
+    {
+      "id": "SMC18:PA",
+      "base": "SMC18",
+      "status": "planned"
+    }
+  ],
+  "proposed_combinations": [
+    {
+      "id": "COM01:Basic",
+      "name": "Trend + Price Action",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM01:Balanced",
+      "name": "Trend + Price Action",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM01:Strong",
+      "name": "Trend + Price Action",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM02:Basic",
+      "name": "Breakout + Volume",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM02:Balanced",
+      "name": "Breakout + Volume",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM02:Strong",
+      "name": "Breakout + Volume",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM03:Basic",
+      "name": "SMC + Price Action + RSI",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM03:Balanced",
+      "name": "SMC + Price Action + RSI",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM03:Strong",
+      "name": "SMC + Price Action + RSI",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM04:Basic",
+      "name": "Mean Reversion + Liquidity Sweep",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM04:Balanced",
+      "name": "Mean Reversion + Liquidity Sweep",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM04:Strong",
+      "name": "Mean Reversion + Liquidity Sweep",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM05:Basic",
+      "name": "Open Interest + Funding + Price Action",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM05:Balanced",
+      "name": "Open Interest + Funding + Price Action",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM05:Strong",
+      "name": "Open Interest + Funding + Price Action",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM06:Basic",
+      "name": "Sector Rotation + Relative Strength",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM06:Balanced",
+      "name": "Sector Rotation + Relative Strength",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM06:Strong",
+      "name": "Sector Rotation + Relative Strength",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM07:Basic",
+      "name": "Token Unlock + Price Action",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM07:Balanced",
+      "name": "Token Unlock + Price Action",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM07:Strong",
+      "name": "Token Unlock + Price Action",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM08:Basic",
+      "name": "Token Unlock + SMC",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM08:Balanced",
+      "name": "Token Unlock + SMC",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM08:Strong",
+      "name": "Token Unlock + SMC",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM09:Basic",
+      "name": "Token Unlock + Derivatives",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM09:Balanced",
+      "name": "Token Unlock + Derivatives",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM09:Strong",
+      "name": "Token Unlock + Derivatives",
+      "level": "Strong",
+      "status": "proposed"
+    },
+    {
+      "id": "COM10:Basic",
+      "name": "Token Unlock + Sector Rotation + BTC Dominance",
+      "level": "Basic",
+      "status": "proposed"
+    },
+    {
+      "id": "COM10:Balanced",
+      "name": "Token Unlock + Sector Rotation + BTC Dominance",
+      "level": "Balanced",
+      "status": "proposed"
+    },
+    {
+      "id": "COM10:Strong",
+      "name": "Token Unlock + Sector Rotation + BTC Dominance",
+      "level": "Strong",
+      "status": "proposed"
+    }
+  ],
+  "unresolved": [
+    "Six additional technical strategies",
+    "18 previous high-confluence configurations"
+  ],
+  "note": "Metadata only; no signal execution. Funding carry requires separate execution model. Deduplicate by actual rules before activation."
+}
