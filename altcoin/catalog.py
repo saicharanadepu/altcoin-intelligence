@@ -14,6 +14,7 @@ def catalog():
             s=item["id"]
             if s in {"ALT04","ALT17","ALT18","ALT19","ALT20"}: state="context_required"
             elif s=="ALT16": state="paired_engine_required"
+            elif s.startswith("SMC") and s.endswith(":PA"): state="experimental"
             elif s.startswith(("COM","HC","SMC")): state="upstream_required"
             elif s in {"TECH_WAVE_PROXY","TECH_PITCHFORK","TECH_GANN_GRID"}: state="experimental"
             else: state="standalone"
