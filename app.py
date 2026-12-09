@@ -36,7 +36,7 @@ with lab:
                     if not frame.open_time.reset_index(drop=True).equals(pd.Series(expected,name="open_time")):
                         raise ValueError("Incomplete date range; fill missing historical candles first")
                     rows=frame.to_dict("records")
-                    st.session_state["live_session"]=LiveSession(strategies,rows,workers)
+                    st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end)])
                     st.session_state["replay_rows"]=rows
                 except Exception as exc:
                     st.error(str(exc))
