@@ -34,6 +34,9 @@ def build(rows,context,risk):
         if funding is not None and abs(funding)>=0.0005:
             evidence.setdefault("funding",Evidence("BUY" if funding<0 else "SHORT",stamp))
         add("sector_rotation",detect(rows,"ALT19",market,**risk))
+        dominance=market.get("btc_dominance_change")
+        if dominance is not None and dominance!=0:
+            evidence.setdefault("btc_dominance",Evidence("BUY" if dominance<0 else "SHORT",stamp))
         for key,name in (("relative_strength","relative_strength"),("btc_return","btc_regime")):
             value=market.get(key)
             if value is not None and value!=0:
