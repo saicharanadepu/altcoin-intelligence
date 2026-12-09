@@ -3,7 +3,7 @@ from dataclasses import dataclass,asdict
 from math import isfinite
 from .execution import evaluate
 
-BATCH_LIMIT=200
+BATCH_LIMIT=500
 
 @dataclass(frozen=True)
 class Trade:
@@ -79,4 +79,8 @@ def run(config_id, rows, *, context_at=None, limit=BATCH_LIMIT, notional=10.0, f
     for t in trades:
         equity+=t.pnl; peak=max(peak,equity); drawdown=max(drawdown,peak-equity)
     gross_win=sum(max(0,t.pnl) for t in trades); gross_loss=sum(max(0,-t.pnl) for t in trades)
-    return {"trades":[asdict(t) for t in trades],"completed":len(trades),"wins":wins,"losses":losses,"breakeven":len(trades)-wins-losses,"win_rate":wins/len(trades) if trades else None,"net_pnl":equity,"max_drawdown":drawdown,"profit_factor":gross_win/gross_loss if gross_loss else None,"status":"stopped" if stopped else "complete" if len(trades)>=limit else "insufficient_sample","flag_low_win_rate":len(trades)>=BATCH_LIMIT and wins/len(trades)<0.2,"open_position":position is not None,"evaluation_counts":counts}
+    side_metrics={}
+    for side in ("BUY","SHORT"):
+        subset=[t for t in trades if t.side==side]
+        side_metrics[side]={"completed":len(subset),"wins":sum(t.pnl>0 for t in subset),"losses":sum(t.pnl<0 for t in subset),"breakeven":sum(t.pnl==0 for t in subset),"win_rate":sum(t.pnl>0 for t in subset)/len(subset) if subset else None,"net_pnl":sum(t.pnl for t in subset)}
+    return {"side_metrics":side_metrics,"trades":[asdict(t) for t in trades],"completed":len(trades),"wins":wins,"losses":losses,"breakeven":len(trades)-wins-losses,"win_rate":wins/len(trades) if trades else None,"net_pnl":equity,"max_drawdown":drawdown,"profit_factor":gross_win/gross_loss if gross_loss else None,"status":"stopped" if stopped else "complete" if len(trades)>=limit else "insufficient_sample","flag_low_win_rate":len(trades)>=BATCH_LIMIT and wins/len(trades)<0.2,"open_position":position is not None,"evaluation_counts":counts}
