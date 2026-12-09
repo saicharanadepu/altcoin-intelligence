@@ -20,6 +20,8 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
         if config_id in CONTEXT_IDS:
             if not context.get("higher") or context.get("as_of")!=rows[-1]["close_time"]:
                 return Outcome("blocked",reason="Missing closed HTF context")
+            if config_id.startswith("DOW09") and context.get("peer_frame") is None:
+                return Outcome("blocked",reason="Missing synchronized peer candles")
             signal=evaluate_base(config_id,rows,context)
         elif config_id in BASELINES or config_id in RSI_STANDALONE:
             signal=evaluate_base(config_id,rows)
@@ -37,6 +39,16 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
             if not market or market.get("as_of")!=rows[-1]["close_time"] or any(market.get(k) is None for k in required):
                 return Outcome("blocked",reason="Missing or stale market context")
             signal=market_context.detect(rows,config_id,market,**risk)
+        elif config_id=="ALT20":
+            from .unlock_strategy import detect
+            if "unlock_events" not in context or not context.get("symbol"):
+                return Outcome("blocked",reason="Missing historical unlock dataset")
+            stamp=rows[-1]["close_time"]
+            symbol=context["symbol"]
+            events=[e for e in context["unlock_events"] if e.symbol==symbol and e.published_at<=stamp]
+            candidates=[detect([dict(r,symbol=symbol) for r in rows],e,stamp,**risk) for e in events]
+            candidates=[s for s in candidates if s is not None]
+            signal=candidates[0] if len(candidates)==1 else None
         elif config_id in technical.SUPPORTED:
             signal=technical.detect(rows,config_id,**risk)
         elif config_id in technical.PENDING:
