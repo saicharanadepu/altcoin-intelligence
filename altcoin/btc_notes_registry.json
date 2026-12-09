@@ -1,0 +1,157 @@
+{
+  "technical": [
+    {
+      "id": "TECH_ENGULFING",
+      "status": "planned"
+    },
+    {
+      "id": "TECH_PINBAR",
+      "status": "planned"
+    },
+    {
+      "id": "TECH_FIB_RETRACE",
+      "status": "planned"
+    },
+    {
+      "id": "TECH_WAVE_PROXY",
+      "status": "planned"
+    },
+    {
+      "id": "TECH_PITCHFORK",
+      "status": "planned"
+    },
+    {
+      "id": "TECH_GANN_GRID",
+      "status": "planned"
+    }
+  ],
+  "high_confluence": [
+    {
+      "id": "HC01:Basic",
+      "name": "Liquidity Reversal",
+      "level": "Basic",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC01:Balanced",
+      "name": "Liquidity Reversal",
+      "level": "Balanced",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC01:Strong",
+      "name": "Liquidity Reversal",
+      "level": "Strong",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC02:Basic",
+      "name": "Trend Continuation",
+      "level": "Basic",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC02:Balanced",
+      "name": "Trend Continuation",
+      "level": "Balanced",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC02:Strong",
+      "name": "Trend Continuation",
+      "level": "Strong",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC03:Basic",
+      "name": "Fake Breakout Reversal",
+      "level": "Basic",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC03:Balanced",
+      "name": "Fake Breakout Reversal",
+      "level": "Balanced",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC03:Strong",
+      "name": "Fake Breakout Reversal",
+      "level": "Strong",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC04:Basic",
+      "name": "Support/Resistance Flip",
+      "level": "Basic",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC04:Balanced",
+      "name": "Support/Resistance Flip",
+      "level": "Balanced",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC04:Strong",
+      "name": "Support/Resistance Flip",
+      "level": "Strong",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC05:Basic",
+      "name": "Fibonacci Reversal",
+      "level": "Basic",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC05:Balanced",
+      "name": "Fibonacci Reversal",
+      "level": "Balanced",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC05:Strong",
+      "name": "Fibonacci Reversal",
+      "level": "Strong",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC06:Basic",
+      "name": "Volatility Breakout",
+      "level": "Basic",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC06:Balanced",
+      "name": "Volatility Breakout",
+      "level": "Balanced",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    },
+    {
+      "id": "HC06:Strong",
+      "name": "Volatility Breakout",
+      "level": "Strong",
+      "status": "planned",
+      "rules": "pending original rule verification"
+    }
+  ],
+  "note": "HC IDs assigned for migration; original family names recovered, exact rules not verified. Preserve original configurations; no removal without approval."
+}
