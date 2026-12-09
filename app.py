@@ -55,6 +55,8 @@ with lab:
             options=list(dict.fromkeys(options+[f"COM09:{level}" for level in ("Basic","Balanced","Strong")]))
     if (use_sector and use_btc) or market_file is not None:
         options=list(dict.fromkeys(options+[f"COM06:{level}" for level in ("Basic","Balanced","Strong")]))
+    if market_file is not None and (unlock_file is not None or use_archive):
+        options=list(dict.fromkeys(options+[f"COM10:{level}" for level in ("Basic","Balanced","Strong")]))
     all_strategies=st.checkbox("Select all available strategies")
     strategies=options if all_strategies else st.multiselect("Strategies",options,default=["ALT01"])
     with st.expander("Strategy readiness and dependencies"):
