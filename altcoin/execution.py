@@ -16,8 +16,8 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
         return Outcome("blocked",reason="Missing candles")
     risk=dict(atr_buffer=atr_buffer,rr=rr)
     try:
-        from .legacy_adapter import BASELINES,evaluate_base
-        if config_id in BASELINES:
+        from .legacy_adapter import BASELINES,RSI_STANDALONE,evaluate_base
+        if config_id in BASELINES or config_id in RSI_STANDALONE:
             signal=evaluate_base(config_id,rows)
         elif config_id in ("ALT01","ALT02","ALT03","ALT04"):
             if config_id=="ALT04" and not context.get("peer_returns"):
