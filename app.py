@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 from pathlib import Path
 from altcoin.candle_store import FRAMES,resample
-from altcoin.backtest import run
+from altcoin.live_session import LiveSession
 from altcoin.time_machine import replay
 
 st.set_page_config(page_title="Altcoin Intelligence",layout="wide")
@@ -15,7 +15,9 @@ with lab:
     start=st.date_input("Start date")
     end=st.date_input("End date")
     strategies=st.multiselect("Strategies (initial directional adapters)",[f"ALT{i:02}" for i in list(range(1,4))+list(range(5,16))]+["TECH_ENGULFING","TECH_PINBAR","TECH_FIB_RETRACE"],default=["ALT01"])
-    if st.button("Run backtest"):
+    workers=st.number_input("Workers",1,8,2)
+    active=st.session_state.get("live_session")
+    if st.button("Run backtest",disabled=active is not None and not active.done()):
         if not symbol.isalnum() or start>end or not strategies:
             st.error("Select valid inputs.")
         else:
@@ -34,25 +36,39 @@ with lab:
                     if not frame.open_time.reset_index(drop=True).equals(pd.Series(expected,name="open_time")):
                         raise ValueError("Incomplete date range; fill missing historical candles first")
                     rows=frame.to_dict("records")
-                    results={}
-                    progress=st.progress(0)
-                    for i,s in enumerate(strategies):
-                        results[s]=run(s,rows)
-                        progress.progress((i+1)/len(strategies),text=s)
-                    st.session_state["results"]=results
+                    st.session_state["live_session"]=LiveSession(strategies,rows,workers)
                     st.session_state["replay_rows"]=rows
                 except Exception as exc:
                     st.error(str(exc))
-    results=st.session_state.get("results",{})
-    if results:
-        summary=pd.DataFrame([{ "strategy":s,**{k:r[k] for k in ("completed","wins","losses","win_rate","net_pnl","status")}} for s,r in results.items()])
+    @st.fragment(run_every=1)
+    def live_report():
+        session=st.session_state.get("live_session")
+        if session is None:
+            return
+        if st.button("Stop execution",disabled=session.done()):
+            session.stop()
+        results=session.snapshot()
+        summary=[]
+        for s,r in results.items():
+            trades=r["trades"]
+            wins=sum(t["pnl"]>0 for t in trades)
+            losses=sum(t["pnl"]<0 for t in trades)
+            summary.append(dict(strategy=s,status=r["status"],completed=len(trades),wins=wins,losses=losses,win_rate=wins/len(trades) if trades else None,net_pnl=sum(t["pnl"] for t in trades)))
+            with st.expander(s+" | "+str(len(trades))+"/200 | "+r["status"]):
+                st.progress(min(1,len(trades)/200))
+                if trades:
+                    table=pd.DataFrame(trades)
+                    st.dataframe(table,use_container_width=True)
+                    st.dataframe(table.groupby("side").pnl.agg(["count","sum"]))
+                if "error" in r: st.error(r["error"])
+        summary=pd.DataFrame(summary)
         st.dataframe(summary,use_container_width=True)
         st.bar_chart(summary.set_index("strategy")[["wins","losses"]])
-        for s,r in results.items():
-            with st.expander(s):
-                st.dataframe(r["trades"],use_container_width=True)
+    live_report()
 with machine:
-    results=st.session_state.get("results",{})
+    session=st.session_state.get("live_session")
+    st.button("Refresh available trades")
+    results=session.snapshot() if session else {}
     choices=[(s,i) for s,r in results.items() for i in range(len(r["trades"]))]
     if not choices:
         st.info("Run a backtest with completed trades first.")
