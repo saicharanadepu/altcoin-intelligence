@@ -69,9 +69,14 @@ def evaluate(config_id, rows, *, context=None, research_opt_in=False, atr_buffer
             if config_id.startswith("HC") and not research_opt_in:
                 return Outcome("blocked",reason="Provisional rules require opt-in")
             family=config_id.split(":")[0]
-            if family in ("COM07","COM08") and ("unlock_events" not in context or not context.get("symbol")):
+            if family in ("COM07","COM08","COM09") and ("unlock_events" not in context or not context.get("symbol")):
                 return Outcome("blocked",reason="Missing historical unlock dataset")
-            if family in ("COM01","COM02","COM03","COM04","COM07","COM08","HC01","HC02"):
+            required_market={"COM05":("funding","oi_change"),"COM06":("sector_return","market_return","relative_strength"),"COM09":("funding","oi_change")}
+            if family in required_market:
+                market=context.get("market",{})
+                if market.get("as_of")!=rows[-1]["close_time"] or any(market.get(k) is None for k in required_market[family]):
+                    return Outcome("blocked",reason="Missing synchronized market observations")
+            if family in ("COM01","COM02","COM03","COM04","COM05","COM06","COM07","COM08","COM09","HC01","HC02"):
                 from .confluence_context import build
                 anchors,evidence=build(rows,context,risk)
                 context=dict(context,anchors=anchors,evidence=evidence)
