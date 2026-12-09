@@ -30,9 +30,11 @@ with lab:
                 progress=st.progress(0,text="Preparing historical candles")
                 frame=load_range(symbol,start,end,market,on_progress=lambda done,total,label:progress.progress(done/total,text=f"{done}/{total} days ready — {label}"))
                 hi=pd.Timestamp(end,tz="UTC")+pd.Timedelta(days=1)
+                from altcoin.historical_context import build_context
+                context_at=build_context(frame,tf)
                 frame=resample(frame,tf,hi)
                 rows=frame.to_dict("records")
-                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end)])
+                st.session_state["live_session"]=LiveSession(strategies,rows,workers,identity=[symbol,market,tf,str(start),str(end)],context_at=context_at)
                 st.session_state["replay_rows"]=rows
             except Exception as exc:
                 st.error(str(exc))
