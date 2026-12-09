@@ -51,6 +51,10 @@ def snapshot(records,symbol,as_of,*,sector=None,lookback=timedelta(hours=1),max_
         r=latest(records,asset,key,as_of,age)
         if r is not None:
             result[key]=r.value
+    dominance=latest(records,"MARKET","btc_dominance",as_of,max_age)
+    prior=latest(records,"MARKET","btc_dominance",as_of,max_age,observed_cutoff=as_of-lookback)
+    if dominance and prior and dominance.observed_at>prior.observed_at:
+        result["btc_dominance_change"]=dominance.value-prior.value
     current=latest(records,symbol,"open_interest",as_of,max_age)
     previous=latest(records,symbol,"open_interest",as_of,max_age,observed_cutoff=as_of-lookback)
     if current and previous and current.observed_at>previous.observed_at and previous.value>0:
